@@ -31,7 +31,7 @@ Create a **separate Vercel project for the backend** using this same GitHub repo
 1. Import `Mohya-Aldeen/-Document-copilot` into Vercel.
 2. Set **Root Directory** to `backend`.
 3. Use the detected Python / FastAPI framework preset. The entrypoint is configured as `app.main:app` in `pyproject.toml`.
-4. Add every backend variable from `.env.example` in Vercel Project Settings → Environment Variables. Use Production and Preview as needed.
+4. Add the three API runtime variables in Vercel Project Settings → Environment Variables: `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY`. `SUPABASE_SERVICE_ROLE_KEY` is only needed for one-off ingestion writes, and `DATABASE_URL` is only needed for Alembic migrations; keep those out of the hosted API unless you deliberately run those operations there. Use Production and Preview as needed.
 5. Set `ALLOWED_ORIGINS` to the frontend origin only, for example `https://mohya-aldeen.github.io` (no repository path and no trailing slash).
 6. Deploy, then open the deployed `/health` URL. It should return `{"status":"ok"}`.
 
@@ -45,8 +45,8 @@ Keep these values backend-only: `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, and
 |---|---|
 | `SUPABASE_URL` | Supabase project URL |
 | `SUPABASE_ANON_KEY` | Supabase publishable/anon key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Backend-only service-role / secret key |
-| `DATABASE_URL` | PostgreSQL connection URI |
+| `SUPABASE_SERVICE_ROLE_KEY` | Optional; only for one-off ingestion writes |
+| `DATABASE_URL` | Optional; only for Alembic migrations |
 | `OPENAI_API_KEY` | Backend-only OpenAI API key |
 | `OPENAI_CHAT_MODEL` | Chat model; default `gpt-4o-mini` |
 | `OPENAI_EMBEDDING_MODEL` | Embedding model; default `text-embedding-3-small` |
