@@ -32,12 +32,15 @@ async def create_user_client(access_token: str) -> AsyncClient:
 
 async def create_service_role_client() -> AsyncClient:
     """Privileged client for writes that cannot use the user JWT."""
+    service_role_key = settings.SUPABASE_SERVICE_ROLE_KEY
+    if not service_role_key:
+        raise RuntimeError("SUPABASE_SERVICE_ROLE_KEY is required for ingestion writes")
     client = await create_async_client(
         settings.SUPABASE_URL,
-        settings.SUPABASE_SERVICE_ROLE_KEY,
-        options=_options(access_token=settings.SUPABASE_SERVICE_ROLE_KEY),
+        service_role_key,
+        options=_options(access_token=service_role_key),
     )
-    if settings.SUPABASE_SERVICE_ROLE_KEY.startswith("sb_secret_"):
+    if service_role_key.startswith("sb_secret_"):
         # New Supabase secret keys authenticate through `apikey`; unlike legacy
         # JWT keys, they must not also be sent as a bearer token.
         client.options.headers.pop("Authorization", None)
