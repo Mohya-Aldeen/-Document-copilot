@@ -31,6 +31,7 @@ packages = ["app", "ingest"]
 [tool.uv]
 add-bounds = "exact"
 exclude-newer = "7 days"
+# Docling is isolated in the ingest group to keep the API deployment lightweight.
 
 [dependency-groups]
 ingest = [
