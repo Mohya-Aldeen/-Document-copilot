@@ -6,6 +6,8 @@ Document Copilot API service. Run everything from this `backend/` folder.
 
 ```powershell
 uv sync
+# Only needed when running the SEC ingestion pipeline:
+uv sync --group ingest
 copy .env.example .env   # then fill in real values
 ```
 
