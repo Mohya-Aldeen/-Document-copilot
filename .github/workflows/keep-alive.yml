@@ -14,12 +14,12 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/10 * * * *'
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Render health endpoint
+      - name: Ping backend health endpoint
         env:
           BACKEND_HEALTH_URL: ${{ vars.BACKEND_HEALTH_URL }}
         run: |
           if [ -z "$BACKEND_HEALTH_URL" ]; then
-            echo "Set the BACKEND_HEALTH_URL repository variable to the full Render /health URL."
+            echo "Set the BACKEND_HEALTH_URL repository variable to the full backend /health URL."
             exit 1
           fi
           curl --fail --silent --show-error \
