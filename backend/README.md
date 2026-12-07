@@ -9,9 +9,9 @@ uv sync
 copy .env.example .env   # then fill in real values
 ```
 
-Required env vars are listed in `.env.example`. The app loads them from `backend/.env` at startup.
+Required environment variables are listed in `.env.example`. The app loads them from `backend/.env` locally. Never commit a real `.env` file.
 
-## Run (dev)
+## Run locally
 
 ```powershell
 uv run python -m uvicorn app.main:app --reload --port 8001
@@ -20,25 +20,58 @@ uv run python -m uvicorn app.main:app --reload --port 8001
 - API: http://127.0.0.1:8001
 - Health check: http://127.0.0.1:8001/health
 
-Use `uv run` so commands use the project venv. Plain `python` may point at system Python and fail on imports.
+Use `uv run` so commands use the project virtual environment.
 
-## Migrations
+## Deploy on Vercel (free Hobby plan)
 
-Review the pending migration in `alembic/versions/` before applying.
+Create a **separate Vercel project for the backend** using this same GitHub repository:
+
+1. Import `Mohya-Aldeen/-Document-copilot` into Vercel.
+2. Set **Root Directory** to `backend`.
+3. Use the detected Python / FastAPI framework preset. The entrypoint is configured as `app.main:app` in `pyproject.toml`.
+4. Add every backend variable from `.env.example` in Vercel Project Settings → Environment Variables. Use Production and Preview as needed.
+5. Set `ALLOWED_ORIGINS` to the frontend origin only, for example `https://mohya-aldeen.github.io` (no repository path and no trailing slash).
+6. Deploy, then open the deployed `/health` URL. It should return `{"status":"ok"}`.
+
+Vercel runs this FastAPI application as a serverless function. It does not need a manually configured Uvicorn start command or a manually supplied `PORT`. The local `PORT` default remains 8000.
+
+Keep these values backend-only: `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, and `OPENAI_API_KEY`. Never place them in frontend variables or GitHub source files. The browser uses only the Supabase publishable/anon key.
+
+## Required backend environment variables
+
+| Variable | Purpose |
+|---|---|
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_ANON_KEY` | Supabase publishable/anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend-only service-role / secret key |
+| `DATABASE_URL` | PostgreSQL connection URI |
+| `OPENAI_API_KEY` | Backend-only OpenAI API key |
+| `OPENAI_CHAT_MODEL` | Chat model; default `gpt-4o-mini` |
+| `OPENAI_EMBEDDING_MODEL` | Embedding model; default `text-embedding-3-small` |
+| `OPENAI_EMBEDDING_DIMENSIONS` | Embedding dimensions; default `1536` |
+| `ASSISTANT_MAX_TOOL_ROUNDS` | Maximum agent tool rounds; default `24` |
+| `INGEST_CHUNK_MAX_TOKENS` | Ingestion chunk token budget; default `512` |
+| `ALLOWED_ORIGINS` | Comma-separated frontend origins |
+| `PORT` | Local server port; defaults to `8000` and is not needed on Vercel |
+
+Use the Supabase direct database URI where possible. If the direct host is unreachable on a network without IPv6, use the Supabase **Session pooler** URI (port 5432), not the transaction pooler.
+
+## Authentication and multiple users
+
+The frontend uses Supabase email/password sign-up and sign-in. Supabase Auth must allow new user sign-ups. If email confirmation is enabled, users must confirm the message sent to their email before signing in. Add the deployed frontend URL (including its GitHub Pages repository path) to Supabase Auth → URL Configuration → Redirect URLs.
+
+The API verifies the bearer token against Supabase Auth for each request. Chat tables use Row Level Security so each authenticated user can access only their own threads and messages. The backend creates the user's `profiles` row on their first chat thread using the backend-only service-role key.
+
+## Database migrations
+
+Review the migration history before applying changes:
 
 ```powershell
-# Preview current migration history (does not change the database)
 uv run python -m alembic history
-
-# Apply migrations to Supabase (changes the database)
 uv run python -m alembic upgrade head
 ```
 
-Use `python -m alembic` instead of bare `alembic` on Windows if Application Control blocks `.exe` shims.
-
-Use the **direct** Supabase `DATABASE_URL` in `.env`, not the transaction pooler URL.
-
-**Windows note:** if you get `could not translate host name` for `db.<ref>.supabase.co`, your network likely has no working IPv6. Use the **Session pooler** URI from Supabase (port **5432**) instead of the direct `db.` host.
+Only run migrations if the existing Supabase database has not already been migrated.
 
 ## Tests
 
