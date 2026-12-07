@@ -24,6 +24,9 @@ dependencies = [
     "uvicorn[standard]==0.52.4",
 ]
 
+[tool.vercel]
+entrypoint = "app.main:app"
+
 [tool.hatch.build.targets.wheel]
 packages = ["app", "ingest"]
 
