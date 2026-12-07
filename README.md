@@ -5,7 +5,7 @@ An AI research assistant that lets analysts query a defined corpus of SEC filing
 ## Live application
 
 - **Frontend:** https://mohya-aldeen.github.io/-Document-copilot/
-- **Backend health:** Add the deployed Vercel backend URL followed by `/health`
+- **Backend health:** https://document-copilot-api-mohya-aldeen.vercel.app/health
 
 ## Architecture
 
@@ -44,7 +44,7 @@ The Pages workflow reads these secrets when it builds the frontend:
 
 | Secret | Value |
 |---|---|
-| `VITE_API_BASE_URL` | Deployed backend URL, without trailing slash |
+| `VITE_API_BASE_URL` | Set by the Pages workflow to the Vercel API URL |
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | Supabase publishable/anon key |
 
@@ -58,7 +58,7 @@ Never expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, or `OPENAI_API_KEY` to
 
 ### Frontend
 
-The existing GitHub Actions workflow builds `frontend/` and publishes `frontend/dist` to GitHub Pages whenever `main` is updated. Configure the three frontend secrets above in GitHub → Settings → Secrets and variables → Actions.
+The existing GitHub Actions workflow builds `frontend/` and publishes `frontend/dist` to GitHub Pages whenever `main` is updated. It sets the Vercel API URL directly; configure only `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as GitHub Actions secrets.
 
 ### Backend
 
