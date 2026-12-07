@@ -50,7 +50,7 @@ The Pages workflow reads these secrets when it builds the frontend:
 
 ### Backend — Vercel project environment variables
 
-Set the variables listed in [backend/.env.example](backend/.env.example) in the backend Vercel project's settings.
+Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY` in the backend Vercel project's settings. The service-role key and direct database URL are only needed for one-off ingestion and migrations, respectively.
 
 Never expose `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, or `OPENAI_API_KEY` to the browser. Only the Supabase publishable/anon key belongs in frontend configuration.
 
