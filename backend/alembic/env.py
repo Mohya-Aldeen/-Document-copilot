@@ -25,6 +25,8 @@ target_metadata = Base.metadata
 def _database_url() -> str:
     """Map Supabase postgresql:// URLs to psycopg2 for SQLAlchemy."""
     url = settings.DATABASE_URL
+    if not url:
+        raise RuntimeError("DATABASE_URL is required to run Alembic migrations")
     if url.startswith("postgresql+psycopg://"):
         return url.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
     if url.startswith("postgresql://"):
