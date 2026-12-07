@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { env } from '@/lib/env'
 import type { Session } from '@supabase/supabase-js'
 
 export async function signInWithEmail(
@@ -17,7 +18,7 @@ export async function signUpWithEmail(
     email,
     password,
     options: {
-      emailRedirectTo: `${window.location.origin}/`,
+      emailRedirectTo: new URL(env.appBasePath, window.location.origin).toString(),
     },
   })
   if (error) throw error
