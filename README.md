@@ -70,7 +70,7 @@ Use the existing Supabase project. Ensure email/password sign-ups are enabled an
 
 ## Free-tier notes
 
-Vercel Hobby is free for personal, non-commercial projects and has execution, memory, and usage limits. Supabase and GitHub Pages also have free-tier quotas and inactivity policies. Scheduled GitHub Actions pings are best-effort and cannot guarantee that a free Supabase project will never pause.
+Vercel Hobby is free for personal, non-commercial projects and has execution, memory, and usage limits. Supabase and GitHub Pages also have free-tier quotas and inactivity policies. The project does not run scheduled keep-alive jobs; a paused free Supabase project may need to be resumed from its dashboard.
 
 ## Project background
 
