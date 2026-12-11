@@ -62,7 +62,7 @@ Use the Supabase direct database URI where possible. If the direct host is unrea
 
 The frontend uses Supabase email/password sign-up and sign-in. Supabase Auth must allow new user sign-ups. If email confirmation is enabled, users must confirm the message sent to their email before signing in. Add the deployed frontend URL (including its GitHub Pages repository path) to Supabase Auth → URL Configuration → Redirect URLs.
 
-The API verifies the bearer token against Supabase Auth for each request. Chat tables use Row Level Security so each authenticated user can access only their own threads and messages. The backend creates the user's `profiles` row on their first chat thread using the backend-only service-role key.
+The API verifies the bearer token against Supabase Auth for each request. Chat tables use Row Level Security so each authenticated user can access only their own threads and messages. On the first chat thread, the API creates or updates that user's `profiles` row through the user's own authenticated Supabase client; the `profiles_insert_own` and `profiles_update_own` policies enforce `auth.uid() = id`. Normal sign-up and chat usage therefore do not require the backend service-role key.
 
 ## Database migrations
 
