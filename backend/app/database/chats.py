@@ -8,7 +8,6 @@ from uuid import UUID, uuid4
 
 from supabase import AsyncClient
 
-from app.database.supabase import create_service_role_client
 
 _THREADS = "chat_threads"
 _MESSAGES = "chat_messages"
@@ -132,13 +131,15 @@ def _message_from_row(row: dict) -> ChatMessageRecord:
     )
 
 
-async def ensure_profile(*, user_id: UUID, email: str | None) -> None:
-    """Ensure a profile row exists — chat_threads FK requires it.
+async def ensure_profile(
+    client: AsyncClient, *, user_id: UUID, email: str | None
+) -> None:
+    """Ensure the caller's profile exists using their own authenticated JWT.
 
-    Uses the service-role client because profile bootstrap runs before the user's
-    first thread insert and upsert via the user JWT is unreliable under RLS.
+    The profiles_insert_own and profiles_update_own RLS policies constrain this
+    upsert to auth.uid() = user_id. Normal chat usage therefore needs no
+    service-role credential.
     """
-    client = await create_service_role_client()
     await (
         client.table(_PROFILES)
         .upsert({"id": str(user_id), "email": email}, on_conflict="id")
@@ -163,7 +164,7 @@ async def create_thread(
     email: str | None,
     title: str = "New chat",
 ) -> ChatThreadRecord:
-    await ensure_profile(user_id=user_id, email=email)
+    await ensure_profile(client, user_id=user_id, email=email)
     thread_id = uuid4()
     response = await (
         client.table(_THREADS)
